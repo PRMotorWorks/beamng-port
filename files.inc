@@ -1,4 +1,5 @@
 // ---- files. C:\BeamNG is the game folder (read-only); all other paths live in sandbox/drive_c.
+#include <copyfile.h>
 #include <fcntl.h>
 #include <dirent.h>
 #include <limits.h>
@@ -56,6 +57,8 @@ static U CreateDirectoryW_(const W*n,P s){char h[4096];struct stat t;if(host(n8(
 static U DeleteFileW_(const W*n){char h[4096];if(host(n8(n),h)){err(5);return 0;}return unlink(h)?eno():1;}
 static U MoveFileExW_(const W*a,const W*b,U f){char x[4096],y[4096];struct stat s;if(host(n8(a),x)|host(n8(b),y)){err(5);return 0;}if(!(f&1)&&!stat(y,&s)){err(183);return 0;}return rename(x,y)?eno():1;}
 static U outw(const char*s,W*o,U c){U n=strlen(s);if(n+1>c)return n+1;u8to16(s,n+1,o,c);return n;}
+static U CopyFileW_(const W*a,const W*b,U keep){char x[4096],y[4096];struct stat s;host(n8(a),x);if(host(n8(b),y)){err(5);return 0;}if(keep&&!stat(y,&s)){err(80);return 0;}if(stat(x,&s))return eno();
+  if(copyfile(x,y,0,COPYFILE_DATA))return eno();struct timespec m[2]={s.st_atimespec,s.st_mtimespec};utimensat(AT_FDCWD,y,m,0);return 1;}
 static U GetFullPathNameW_(const W*n,U c,W*o,W**fp){char f[4096];fullpath(n8(n),f);U r=outw(f,o,c);if(fp&&r<c){*fp=0;for(U i=0;i<r;i++)if(o[i]=='\\')*fp=o[i+1]?o+i+1:0;}return r;}
 static U GetCurrentDirectoryW_(U c,W*o){return outw(cwd,o,c);} static U SetCurrentDirectoryW_(const W*n){char f[4096];fullpath(n8(n),f);size_t L=strlen(f);if(L>3&&f[L-1]=='\\')f[L-1]=0;snprintf(cwd,sizeof cwd,"%s",f);return 1;}
 static U GetTempPathW_(U c,W*o){return outw("C:\\temp\\",o,c);} static U GetSystemDirectoryW_(W*o,U c){return outw("C:\\windows\\system32",o,c);} static U GetSystemWindowsDirectoryW_(W*o,U c){return outw("C:\\windows",o,c);}

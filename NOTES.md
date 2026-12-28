@@ -201,3 +201,11 @@ Main thread on West Coast from about 20.6 to 15 to 16 ms. What it was:
 - Tested with EarthNG 1.4.2, planet and proving ground, in a test profile: landing map, landing, driving. Put the ZIPs unopened into the player's `mods` folder. Real cities not tested.
 - It needed two fixes: `winmm.dll` is now answered in `mod()` (LuaJIT's profiler takes its timer from there and calls it without checking), and `fc_status` hands over the current command buffer when the game keeps asking for it (the game's own screenshots waited forever).
 - `BNG_LEVEL` starts too early for maps that come from mods: choose them in the menu.
+
+## Mods: BeamNG.Earth
+
+Streams real places while driving. Its companion program (Python plus a Rust module) runs natively on the Mac and talks
+to the game over 127.0.0.1:47613. Checked with 1.11.6-beta. Needed from the port: `CopyFileW` (the game copies files once
+the area has loaded; without it the port stopped there). The companion program needs the game folder in
+`BNGEARTH_GAME_DIR`, else the ground textures made from the game's own files are missing. Building its native module needs
+CMake besides Rust. Its engine patches are not used.
