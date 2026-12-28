@@ -1,4 +1,4 @@
-// The program inside BeamNG.app: finds the game (asks for its folder once), checks its version, sends the output to a log file and runs run.sh.
+// The program inside BeamNG.app: finds the game (asks for its folder once), sends the output to a log file and runs run.sh.
 // Hold Option while it starts to choose another folder. Everything the port writes goes to ~/Library/Application Support/BeamNG Port,
 // or to the folder named in datapath.txt there.
 #import <AppKit/AppKit.h>
@@ -8,7 +8,7 @@
 extern char**environ;
 #define S(...) [NSString stringWithFormat:__VA_ARGS__]
 #define FM NSFileManager.defaultManager
-// The game version the port was made for (its patches name exact places in these two files)
+// The game version the port was made for (its patches name exact places in these two files). Other versions are started too; the check only decides whether run.sh explains a failure
 static NSString*const files[2]={@"BinArm64/BeamNG.drive.arm64.exe",@"BinArm64/libbeamng.arm64.dll"};
 static const char*const sums[2]={"e7a59d90078bcdc617b4e65705d62da4fe79d11c5ff1a070ac0004fc26bc8c84","3fce816bd6fb3324c8337f5800f4775eee373ccf4d002880df4e4b5260933d73"};
 
@@ -53,7 +53,6 @@ int main(int c,char**v){@autoreleasepool{
       if(!r){if(!ask(@"This is not the BeamNG folder",S(@"%@\n\nChoose the folder named BeamNG.drive that holds the folders \"BinArm64\" and \"content\". It must be the Windows version of the game.",d),@"Choose Again",@"Quit"))return 1;continue;}
       g=r;}
     else if(!isgame(g)){if(!ask(@"BeamNG was not found",S(@"The game was last here:\n%@\n\nIf it is on an external drive, connect the drive and open BeamNG again.",g),@"Choose Folder",@"Quit"))return 1;want=YES;continue;}
-    if(!rightversion(g)){if(!ask(@"This BeamNG version does not fit",@"The port works with one exact version of the game, and this is a different one (or some files are damaged). An update of the game needs an update of the port.",@"Choose Folder",@"Quit"))return 1;want=YES;continue;}
     break;}
   if(want&&![[g stringByAppendingString:@"\n"]writeToFile:pf atomically:YES encoding:NSUTF8StringEncoding error:0])return stop(@"BeamNG cannot save its settings",conf);
   NSString*data=line([conf stringByAppendingPathComponent:@"datapath.txt"]);if(!data.length)data=conf;
@@ -61,6 +60,7 @@ int main(int c,char**v){@autoreleasepool{
   int f=open([data stringByAppendingPathComponent:@"app.log"].fileSystemRepresentation,O_WRONLY|O_CREAT|O_TRUNC,0644);
   if(f<0)return stop(@"BeamNG cannot open its files",@"Allow BeamNG in System Settings > Privacy & Security > Files and Folders, then open it again.");
   setenv("BNG_GAME",g.fileSystemRepresentation,1);setenv("BNG_SANDBOX",[data stringByAppendingPathComponent:@"sandbox"].fileSystemRepresentation,0);setenv("BNG_SHCACHE",[data stringByAppendingPathComponent:@"shadercache"].fileSystemRepresentation,0);
+  if(!rightversion(g))setenv("BNG_OTHERVERSION",[data stringByAppendingPathComponent:@"app.log"].fileSystemRepresentation,1);
   dup2(f,1);dup2(f,2);close(f);
   execl("/bin/sh","sh",[port stringByAppendingPathComponent:@"run.sh"].fileSystemRepresentation,(char*)0);
   return stop(@"BeamNG could not start",@"The app is incomplete. Copy it again from your other Mac.");

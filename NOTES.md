@@ -192,7 +192,7 @@ Main thread on West Coast from about 20.6 to 15 to 16 ms. What it was:
 ## One app for any of my Macs (28 Dec 2026)
 - `makeapp.sh` builds `/Applications/BeamNG.app` (63 MB) from `macapp.m`: loader, scripts and the two shader converter libraries are inside, no game files except the icon. **After `./build.sh` also run `./makeapp.sh`, else the app keeps the old loader.** `run.sh` in this folder still uses the loader here.
 - First start asks for the game's folder. It also accepts a folder above it (Steam, drive_c) or inside it. Hold Option at the start to choose again.
-- The app compares the SHA-256 of `BeamNG.drive.arm64.exe` and `libbeamng.arm64.dll` with the version the patches were made for (Alpha v0.41). After a game update: adapt the patches, then the two sums in `macapp.m`. `run.sh` started directly does not check.
+- Every game version is started. The app still compares the SHA-256 of `BeamNG.drive.arm64.exe` and `libbeamng.arm64.dll` with the version the patches were made for (Alpha v0.41). After a game update: adapt the patches, then the two sums in `macapp.m`. If they differ, `run.sh` only shows a message when the game does not end normally. Most addresses are fixed numbers, so expect a new version to need work.
 - Settings: `~/Library/Application Support/BeamNG Port/`: `gamepath.txt` (game), optional `datapath.txt` (where sandbox, shadercache and app.log live; default is that same folder). On this Mac datapath.txt names this folder, so the old settings stay in use.
 - Needs macOS 26 and an Apple chip.
 - Tested here: wrong folder, wrong version, missing drive, first start with empty settings and shader cache under another path, map with a car. Not tested: a second Mac, choosing the folder by hand in the window.

@@ -9,7 +9,7 @@ Runs the ARM64 Windows version of BeamNG.drive natively on a Mac: no Wine, no DX
 You need two things on the Mac you want to play on. It must have an Apple chip (M1 or newer) and macOS 26 or newer.
 
 1. **BeamNG.app**: download `BeamNG.app.zip` from [Releases](https://github.com/PRMotorWorks/beamng-port/releases/latest) (signed in as PRMotorWorks) and double-click it to unpack.
-2. **Your own BeamNG game folder**: the Windows version, exactly **Alpha v0.41**, with a folder called `BinArm64` inside. The app tells you if the version is different.
+2. **Your own BeamNG game folder**: the Windows version, with a folder called `BinArm64` inside. The port was made for and tested with **Alpha v0.41**. Other versions are started too, but may stop or misbehave, because the port changes exact places in the game's program; if one stops, a message says so.
 
 Then:
 

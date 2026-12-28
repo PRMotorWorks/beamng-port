@@ -21,4 +21,8 @@ if [ -n "$BNG_LEVEL" ]; then # the game's own hook for loading one map at the st
   BNG_ARGS="$BNG_ARGS -LoadSingleLevelForTextureCache"; mkdir -p "$u/lua/ge/extensions/test"; cp singleLevel.lua "$u/lua/ge/extensions/test/"; echo "$BNG_LEVEL" > "$u/temp/port_level.txt"; echo "$BNG_CAR" > "$u/temp/port_car.txt"
 fi
 export BNG_SHCACHE="${BNG_SHCACHE-$P/shadercache}"; [ -n "$BNG_SHCACHE" ] || unset BNG_SHCACHE
-cd "$d" && exec "$P/loader" "$G"
+cd "$d" || exit 1
+if [ -n "$BNG_OTHERVERSION" ]; then # set by the app (its log file) when the game is not the version the port was made for: say so if it does not end normally
+  (while kill -0 $$ 2>/dev/null; do sleep 1; done; grep -aqE 'ExitProcess\(0\)|frames presented$' "$BNG_OTHERVERSION" || osascript -e 'display alert "BeamNG stopped" message "This version of the game is not the one the port was made for (Alpha v0.41). That is the likely cause: the port needs an update for it."') >/dev/null 2>&1 &
+fi
+exec "$P/loader" "$G"
