@@ -4,27 +4,37 @@ Runs the ARM64 Windows version of BeamNG.drive natively on a Mac: no Wine, no DX
 
 **Private.** This code exists under BeamNG's permission to adapt a licensed copy for compatibility, performance and porting. That permission covers neither redistribution nor commercial use: keep this repository private and do not pass the app on. There are no game files in here, and nothing touches the copy protection.
 
-## What you need
+## Just play
 
-- a Mac with an Apple chip and macOS 26 or newer
-- your own Windows copy of BeamNG.drive, **Alpha v0.41**, with its `BinArm64` folder. The patches fit exactly this version, and the app checks it
-- Xcode command line tools (`xcode-select --install`)
-- the LunarG Vulkan SDK for macOS (built with 1.4.370.0), installed into `tools/shader-sdk`, so that `tools/shader-sdk/macOS/lib` exists. Only its shader compiler and SPIRV-Cross are used, not Vulkan
+You need two things on the Mac you want to play on. It must have an Apple chip (M1 or newer) and macOS 26 or newer.
 
-## Build
+1. **BeamNG.app**, copied from the Applications folder of the Mac where it was built, by AirDrop or USB drive. It is not in this repository.
+2. **Your own BeamNG game folder**: the Windows version, exactly **Alpha v0.41**, with a folder called `BinArm64` inside. The app tells you if the version is different.
+
+Then:
+
+1. Put BeamNG.app in Applications and open it.
+2. If macOS blocks it, go to System Settings > Privacy & Security and click **Open Anyway**.
+3. Choose your BeamNG folder when it asks. It remembers it; hold Option while opening the app to choose again.
+4. Play with keyboard and mouse.
+
+Xcode, the Vulkan SDK, this repository and Wine are not needed to play.
+
+The first start and the first load of each map are slower, because the game's graphics code is converted once and then saved. The game's folder is only read. Saves, settings and mods go to `~/Library/Application Support/BeamNG Port`, so each Mac has its own.
+
+## Build it yourself
+
+Only needed to change the code or to make the app from this repository. On top of the game folder above:
+
+- Xcode command line tools (`xcode-select --install`), for Apple's compiler
+- the LunarG Vulkan SDK for macOS (built with 1.4.370.0), installed into `tools/shader-sdk`, so that `tools/shader-sdk/macOS/lib` exists. Only its shader compiler and SPIRV-Cross are used, not Vulkan; the finished app contains both
 
 ```sh
 ./build.sh      # makes ./loader
 ./makeapp.sh    # makes /Applications/BeamNG.app
 ```
 
-## Play
-
-Open BeamNG.app and choose the game's folder. It is asked for once; hold Option while opening to choose again. The game's folder is only read. Saves, settings and mods go to `~/Library/Application Support/BeamNG Port`.
-
-The finished app contains everything it needs apart from the game, so it can be copied to another Mac of yours that has its own copy of the same version.
-
-Without the app: `BNG_GAME="/path/to/BeamNG.drive" ./run.sh`. `BNG_LEVEL=west_coast_usa BNG_CAR=covet ./run.sh` goes straight into a car; the other options are listed at the top of [run.sh](run.sh).
+To start without the app: `BNG_GAME="/path/to/BeamNG.drive" ./run.sh`. `BNG_LEVEL=west_coast_usa BNG_CAR=covet ./run.sh` goes straight into a car; the other options are listed at the top of [run.sh](run.sh).
 
 ## Known limits
 
