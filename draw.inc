@@ -80,7 +80,8 @@ static void stb_readend(P o){}
 static NSMapTable*fencemap;
 static void fc_issue(P o){@autoreleasepool{id<MTLCommandBuffer> c=frameuse(0,0);MLOCK();if(!fencemap)fencemap=[NSMapTable mapTableWithKeyOptions:NSPointerFunctionsOpaqueMemory|NSPointerFunctionsOpaquePersonality valueOptions:NSPointerFunctionsStrongMemory];[fencemap setObject:c forKey:(__bridge id)(P)o];MUNLOCK();}}
 static id<MTLCommandBuffer> fc_get(P o){MLOCK();id<MTLCommandBuffer> c=fencemap?[fencemap objectForKey:(__bridge id)(P)o]:nil;MUNLOCK();return c;}
-static U fc_status(P o){@autoreleasepool{id<MTLCommandBuffer> c=fc_get(o);return !c?0:c.status>=MTLCommandBufferStatusCompleted?2:1;}} // 0 not issued, 1 waiting, 2 done
+static U fc_status(P o){@autoreleasepool{id<MTLCommandBuffer> c=fc_get(o);static U asked;if(!c||c!=fb)asked=0;else if(++asked>50){asked=0;frame();fb=nil;[c commit];} // the game waits in a loop (its screenshots do): hand the work over, or it never ends
+  return !c?0:c.status>=MTLCommandBufferStatusCompleted?2:1;}} // 0 not issued, 1 waiting, 2 done
 static void fc_block(P o){@autoreleasepool{id<MTLCommandBuffer> c=fc_get(o);if(!c)return;if(c==fb){frame();fb=nil;[c commit];}if(c.status>=MTLCommandBufferStatusCommitted)[c waitUntilCompleted];}}
 static P(*o_fcdel)(P,U);static P fc_del(P o,U f){MLOCK();[fencemap removeObjectForKey:(__bridge id)(P)o];MUNLOCK();return o_fcdel(o,f);}
 static void stb_upload(P o,P cmd,P data,U off,U z){if(!data)return;@autoreleasepool{id<MTLBuffer> b=getbuf(o);U n=R32(o+0x30);if(z&&z<n)n=z;if((Q)off+n>b.length)return;if(!off&&n==R32(o+0x30)&&!(n&3)){ // all of it is new: a fresh buffer in the shared memory takes its place. Copying over the old one would wait for the previous frame, which still reads it, and hold up what comes after

@@ -196,3 +196,8 @@ Main thread on West Coast from about 20.6 to 15 to 16 ms. What it was:
 - Settings: `~/Library/Application Support/BeamNG Port/`: `gamepath.txt` (game), optional `datapath.txt` (where sandbox, shadercache and app.log live; default is that same folder). On this Mac datapath.txt names this folder, so the old settings stay in use.
 - Needs macOS 26 and an Apple chip.
 - Tested here: wrong folder, wrong version, missing drive, first start with empty settings and shader cache under another path, map with a car. Not tested: a second Mac, choosing the folder by hand in the window.
+
+## Mods: EarthNG (real places from OpenStreetMap)
+- Tested with EarthNG 1.4.2, planet and proving ground, in a test profile: landing map, landing, driving. Put the ZIPs unopened into the player's `mods` folder. Real cities not tested.
+- It needed two fixes: `winmm.dll` is now answered in `mod()` (LuaJIT's profiler takes its timer from there and calls it without checking), and `fc_status` hands over the current command buffer when the game keeps asking for it (the game's own screenshots waited forever).
+- `BNG_LEVEL` starts too early for maps that come from mods: choose them in the menu.
