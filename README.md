@@ -2,13 +2,13 @@
 
 Runs the ARM64 Windows version of BeamNG.drive natively on a Mac: no Wine, no DXVK, no MoltenVK, no D3DMetal. The game's own ARM64 code runs directly on the processor; the Windows functions it calls, the graphics (Metal), sound (CoreAudio), window, input and menus are written for the Mac.
 
-**Private.** This code exists under BeamNG's permission to adapt a licensed copy for compatibility, performance and porting. That permission covers neither redistribution nor commercial use: keep this repository private and do not pass the app on. There are no game files in here, and nothing touches the copy protection.
+**Private.** This code exists under BeamNG's permission to adapt a licensed copy for compatibility, performance and porting. That permission covers neither redistribution nor commercial use: keep this repository private and do not pass the app on. There are no game files in here (the app only carries the game's icon), and nothing touches the copy protection.
 
 ## Just play
 
 You need two things on the Mac you want to play on. It must have an Apple chip (M1 or newer) and macOS 26 or newer.
 
-1. **BeamNG.app**, copied from the Applications folder of the Mac where it was built, by AirDrop or USB drive. It is not in this repository.
+1. **BeamNG.app**: download `BeamNG.app.zip` from [Releases](https://github.com/PRMotorWorks/beamng-port/releases/latest) (signed in as PRMotorWorks) and double-click it to unpack.
 2. **Your own BeamNG game folder**: the Windows version, exactly **Alpha v0.41**, with a folder called `BinArm64` inside. The app tells you if the version is different.
 
 Then:
@@ -18,7 +18,7 @@ Then:
 3. Choose your BeamNG folder when it asks. It remembers it; hold Option while opening the app to choose again.
 4. Play with keyboard and mouse.
 
-Xcode, the Vulkan SDK, this repository and Wine are not needed to play.
+Xcode, the Vulkan SDK, the source code and Wine are not needed to play.
 
 The first start and the first load of each map are slower, because the game's graphics code is converted once and then saved. The game's folder is only read. Saves, settings and mods go to `~/Library/Application Support/BeamNG Port`, so each Mac has its own.
 
