@@ -1,0 +1,18 @@
+# Only the port's own files belong here: everything else (game data, saves, builds, the shader converter) stays out
+/*
+!/.gitignore
+!/README.md
+!/NOTES.md
+!/*.c
+!/*.m
+!/*.cpp
+!/*.h
+!/*.inc
+!/*.lua
+!/build.sh
+!/makeapp.sh
+!/run.sh
+!/tools/
+/tools/*
+!/tools/nearloop.s
+.DS_Store
