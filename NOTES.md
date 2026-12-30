@@ -210,3 +210,4 @@ to the game over 127.0.0.1:47613. Checked with 1.11.6-beta. Needed from the port
 the area has loaded; without it the port stopped there). The companion program needs the game folder in
 `BNGEARTH_GAME_DIR`, else the ground textures made from the game's own files are missing. Building its native module needs
 CMake besides Rust. Its engine patches are not used.
+- Lua console (the ` key): it failed every frame, because `ffi.C` asks GetProcAddress for a function the game's own program exports (ImGuiInputTextCallbackLua) and ours only looked in the DLLs and the port. The console's text box also needs typed characters (WM_CHAR, input.inc `typed`); the same key closes it only through them. macport.lua writes temp/port_tool.txt (1 or 0) while the mouse is over a tool of the game, so that clicks do not also reach the page behind. Extensions may not use ffi.cdef.

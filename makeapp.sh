@@ -22,8 +22,8 @@ cat > "$T/b/Contents/Info.plist" <<P
 <key>CFBundleExecutable</key><string>BeamNG</string>
 <key>CFBundleIconFile</key><string>icon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.5</string>
-<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleShortVersionString</key><string>1.5.1</string>
+<key>CFBundleVersion</key><string>7</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.simulation-games</string>
 <key>NSHighResolutionCapable</key><true/>

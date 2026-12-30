@@ -15,19 +15,25 @@ static void keymsg(int k,int down){int i=0;while(i<(int)NKM&&KM[i].mac!=k)i++;if
 static void keysup(void){for(int k=0;k<128;k++)if(held[k])keymsg(k,0);} // when the window loses the keyboard nothing may stay pressed
 static int GetKeyState_(int vk){if(vk==0x14)return capslock;return vk>=0&&vk<256&&vks[vk]?0xffff8000:0;}
 static int mpos(NSEvent*e,int*x,int*y){NSPoint p=[stage convertPoint:e.locationInWindow fromView:nil];NSSize z=stage.bounds.size;*x=(int)(p.x*mainwin->w/z.width);*y=(int)((z.height-p.y)*mainwin->h/z.height);return p.x>=0&&p.y>=0&&p.x<z.width&&p.y<z.height;} // places are in the picture's own pixels
+// macport.lua writes 1 while the mouse is over one of the game's own tools: then the page behind gets no clicks
+static int toolmouse(void){static const char*p;static int o;if(!o){o=1;p=getenv("BNG_TOOLFILE");}int f=p?open(p,O_RDONLY):-1;char c=0;if(f>=0){if(read(f,&c,1)!=1)c=0;close(f);}return c=='1';}
+static int toolpress; // a press and its release go to the same place
 static Q mkeys(void){return mbtn|(vks[0x10]?4:0)|(vks[0x11]?8:0);}
+// What the key types, for the text boxes of the game's own tools (Lua console, editor): Windows' TranslateMessage makes these messages out of the key messages
+static void typed(NSEvent*e){NSString*s=e.characters;if(!s.length&&e.keyCode==50)s=@"`"; // an accent key waits for the next letter on some keyboards, but this one also closes the console
+  for(NSUInteger i=0;i<s.length;i++){unichar c=[s characterAtIndex:i];if(c>=0xf700&&c<0xf900)continue;if(c==0x7f)c=8;if(c==3)c=13;PostMessageW_(mainwin,0x102,c,1);}} // arrows and F keys type nothing
 // returns 1 when the event belongs to the game and the Mac should not handle it further
 static int input(NSEvent*e){if(!mainwin||!mainwin->ns)return 0;NSWindow*s=(__bridge NSWindow*)mainwin->ns;crect=[s convertRectToScreen:[stage convertRect:stage.bounds toView:nil]];if(e.window!=s)return 0;int x,y;NSEventType t=e.type;
   switch(t){
     case NSEventTypeKeyDown:if(e.modifierFlags&NSEventModifierFlagCommand||uityping)return 0; // while a text box in the menus is active, keys go there
-     keymsg(e.keyCode,1);return 1;
+     keymsg(e.keyCode,1);typed(e);return 1;
     case NSEventTypeKeyUp:keymsg(e.keyCode,0);return 1;
     case NSEventTypeFlagsChanged:{int k=e.keyCode;U f=(U)e.modifierFlags;U bit=k==56?2:k==60?4:k==59?1:k==62?0x2000:k==58?0x20:k==61?0x40:0;if(k==57){capslock=(f&NSEventModifierFlagCapsLock)!=0;return 0;}if(bit)keymsg(k,(f&bit)!=0);return 0;}
     case NSEventTypeMouseMoved:case NSEventTypeLeftMouseDragged:case NSEventTypeRightMouseDragged:case NSEventTypeOtherMouseDragged:mpos(e,&x,&y);if(!mbtn&&!mpos(e,&x,&y))return 0;PostMessageW_(mainwin,0x200,mkeys(),(Q)(x&0xffff)|(Q)(y&0xffff)<<16);return 0;
     case NSEventTypeLeftMouseDown:case NSEventTypeRightMouseDown:case NSEventTypeOtherMouseDown:case NSEventTypeLeftMouseUp:case NSEventTypeRightMouseUp:case NSEventTypeOtherMouseUp:{
       int b=(int)e.buttonNumber,down=t==NSEventTypeLeftMouseDown||t==NSEventTypeRightMouseDown||t==NSEventTypeOtherMouseDown,in=mpos(e,&x,&y);if(b>2)return 0;U bit=b==0?1:b==1?2:16;if(down?!in:!(mbtn&bit))return 0;mbtn=down?mbtn|bit:mbtn&~bit; // title bar clicks stay with the Mac
-      PostMessageW_(mainwin,0x201+b*3+!down,mkeys(),(Q)(x&0xffff)|(Q)(y&0xffff)<<16);return 0;}
-    case NSEventTypeScrollWheel:{if(!mpos(e,&x,&y))return 0;static double acc;double d=e.scrollingDeltaY;acc+=e.hasPreciseScrollingDeltas?d*4:d*120;int n=(int)acc;if(n){acc-=n;PostMessageW_(mainwin,0x20a,mkeys()|(Q)(uint16_t)(short)MAX(-32000,MIN(32000,n))<<16,(Q)((x+mainwin->x)&0xffff)|(Q)((y+mainwin->y)&0xffff)<<16);}return 0;}
+      PostMessageW_(mainwin,0x201+b*3+!down,mkeys(),(Q)(x&0xffff)|(Q)(y&0xffff)<<16);if(down)toolpress=toolmouse();return toolpress;}
+    case NSEventTypeScrollWheel:{if(!mpos(e,&x,&y))return 0;static double acc;double d=e.scrollingDeltaY;acc+=e.hasPreciseScrollingDeltas?d*4:d*120;int n=(int)acc;if(n){acc-=n;PostMessageW_(mainwin,0x20a,mkeys()|(Q)(uint16_t)(short)MAX(-32000,MIN(32000,n))<<16,(Q)((x+mainwin->x)&0xffff)|(Q)((y+mainwin->y)&0xffff)<<16);return toolmouse();}return 0;}
     default:return 0;}}
 // screen positions are the engine's own window position plus the place inside the window
 static U GetCursorPos_(int*p){NSPoint q=[NSEvent mouseLocation];if(!mainwin||crect.size.width<1){p[0]=q.x;p[1]=topy()-q.y;return 1;}p[0]=(int)((q.x-crect.origin.x)*mainwin->w/crect.size.width)+mainwin->x;p[1]=(int)((crect.origin.y+crect.size.height-q.y)*mainwin->h/crect.size.height)+mainwin->y;return 1;}

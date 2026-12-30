@@ -11,5 +11,15 @@ M.onExtensionLoaded = function()
   log('I', 'macport', 'menu page server: ' .. tostring(ok) .. ' ' .. tostring(s))
 end
 M.onExtensionUnloaded = function() if server then BNGWebWSServer.destroy(server) server = nil end end
-M.onUpdate = function() if server then server:getPeerEvents() end end
+-- tells the port when the mouse is over one of the game's own tools (Lua console, editor): those clicks must not also reach the menu page behind it
+local over = false
+M.onUpdate = function()
+  if server then server:getPeerEvents() end
+  local o = ui_imgui.GetIO().WantCaptureMouse == true
+  if o ~= over then
+    over = o
+    local f = io.open("/temp/port_tool.txt", "w")
+    if f then f:write(o and "1" or "0") f:close() end
+  end
+end
 return M

@@ -16,6 +16,7 @@ u="$d/drive_c/users/port/AppData/Local/BeamNG/BeamNG.drive/current"
 mkdir -p "$u/mods/unpacked/macport/scripts/macport" "$u/mods/unpacked/macport/lua/ge/extensions" "$u/temp"; cp macport.lua "$u/mods/unpacked/macport/lua/ge/extensions/"
 echo "extensions.load('macport') setExtensionUnloadMode('macport', 'manual')" > "$u/mods/unpacked/macport/scripts/macport/modScript.lua"
 export BNG_UIPORT=$((20000 + $$ % 40000)); echo "$BNG_UIPORT" > "$u/temp/port_ui.txt"
+export BNG_TOOLFILE="$(cd "$u/temp" && pwd)/port_tool.txt"; echo 0 > "$BNG_TOOLFILE" # 1 while the mouse is over the Lua console or another tool of the game
 export BNG_ARGS="-nocf"
 if [ -n "$BNG_LEVEL" ]; then # the game's own hook for loading one map at the start
   BNG_ARGS="$BNG_ARGS -LoadSingleLevelForTextureCache"; mkdir -p "$u/lua/ge/extensions/test"; cp singleLevel.lua "$u/lua/ge/extensions/test/"; echo "$BNG_LEVEL" > "$u/temp/port_level.txt"; echo "$BNG_CAR" > "$u/temp/port_car.txt"
