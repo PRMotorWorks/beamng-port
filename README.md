@@ -16,7 +16,7 @@ Then:
 1. Put BeamNG.app in Applications and open it.
 2. If macOS blocks it, go to System Settings > Privacy & Security and click **Open Anyway**.
 3. Choose your BeamNG folder when it asks. It remembers it; hold Option while opening the app to choose again.
-4. Play with keyboard and mouse. I hope to figure out how the hell to support a wheel or gamepad controller.
+4. Play with keyboard and mouse. Or controller. Steering wheel support is planned in the future.
 
 Xcode, the Vulkan SDK, the source code and Wine are not needed to play.
 
