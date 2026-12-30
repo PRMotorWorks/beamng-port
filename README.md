@@ -36,7 +36,7 @@ To start without the app: `BNG_GAME="/path/to/BeamNG.drive" ./run.sh`. `BNG_LEVE
 
 ## Known limits
 
-- Keyboard and mouse only: no gamepad, steering wheel or force feedback yet. Can't figure why the hell it doesn't work.
+- Game controllers that macOS knows (Xbox, PlayStation, Switch Pro) work, with vibration. No steering wheels or force feedback yet
 - Under long heavy load the Mac heats up and the frame rate drops; a frame limit and a smaller picture help (see NOTES.md) If you own a MB pro. Your balling with this. I tested this on a Air so it will run on any M series mac pretty good. M1 tho idk that shits 7 years old now
 
 ## Files

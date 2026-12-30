@@ -72,7 +72,8 @@ How the port works and what was found on the way, in the order it was built; ear
 - Occlusion queries (device slot 54) always answer "visible"; the engine only uses them for light flares. Hidden objects are skipped by our own test, see Bigger maps.
 - Binding lists keep plain pointers that outlive images and buffers. `dead` in draw.inc remembers deleted ones, which then read as nothing.
 - Metal copies buffers only in multiples of 4 bytes; other sizes go through a small compute shader (`bytecopy`).
-- Input: the engine takes key presses from window messages (input.inc makes them from Mac events), but only for devices that DirectInput announced. dinput.inc is a small DirectInput that announces keyboard0 and mouse0 and never reports state. No gamepads or wheels.
+- Input: the engine takes key presses from window messages (input.inc makes them from Mac events), but only for devices that DirectInput announced. dinput.inc is a small DirectInput that announces keyboard0 and mouse0 and never reports state. No wheels.
+- Controllers: pad.inc answers the four XInput functions the engine loads by name with Apple's GameController framework (up to 4 pads), and vibration with Core Haptics. The engine only looks at empty places again after WM_DEVICECHANGE 0x8000/0x8004 with a HID device interface record. A lost pad reports "nothing pressed" for 0.3 s before it is gone, otherwise the engine keeps the last throttle or brake.
 - The menu key maps normally sit on top and take numpad 2 4 6 8; `menuKeysOff` in singleLevel.lua switches them off, as the web menu would. Remove it once menus exist.
 - Default keys: numpad 2 4 6 8 turn the camera, arrows drive and steer, space handbrake, P parking brake, C camera, R reset.
 - Not tested: real mouse use in the view, crashes into objects, other cars, other maps with a car.
