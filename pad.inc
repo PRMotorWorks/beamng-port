@@ -32,8 +32,8 @@ static void padrumble(int k){pthread_mutex_lock(&padm);PADST*q=pst+k;U w=paden&&
   dispatch_async(padq(),^{pthread_mutex_lock(&padm);PADST*q=pst+k;U w=paden&&padact?q->want:0;q->have=w;pthread_mutex_unlock(&padm);float l=(w&0xffff)/65535.f,r=(w>>16)/65535.f;
     @autoreleasepool{if(mot[k][1]){[mot[k][0] set:l];[mot[k][1] set:r];}else [mot[k][0] set:MAX(l,r)];}
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,15*NSEC_PER_MSEC),padq(),^{pthread_mutex_lock(&padm);pst[k].busy=0;pthread_mutex_unlock(&padm);padrumble(k);});});}
-static void padfocus(int on){padact=on;for(int i=0;i<4;i++)padrumble(i);}
-static void padstart(void){static dispatch_once_t o;dispatch_once(&o,^{void(^b)(void)=^{NSNotificationCenter*n=NSNotificationCenter.defaultCenter;
+static void padfocus(int on){padact=on;static int n;if(n++<20)note("game in front: %d",on);for(int i=0;i<4;i++)padrumble(i);}
+static void padstart(void){static dispatch_once_t o;dispatch_once(&o,^{void(^b)(void)=^{GCController.shouldMonitorBackgroundEvents=YES; /* macOS' own "is it in front?" check can miss this program, which no app bundle starts directly; padact does that job */NSNotificationCenter*n=NSNotificationCenter.defaultCenter;
   [n addObserverForName:GCControllerDidConnectNotification object:nil queue:nil usingBlock:^(NSNotification*x){padadd(x.object);}];[n addObserverForName:GCControllerDidDisconnectNotification object:nil queue:nil usingBlock:^(NSNotification*x){padgone(x.object);}];
   if(!getenv("BNG_BACK")){padact=NSApp.isActive;[n addObserverForName:NSApplicationDidBecomeActiveNotification object:nil queue:nil usingBlock:^(NSNotification*x){padfocus(1);}];[n addObserverForName:NSApplicationDidResignActiveNotification object:nil queue:nil usingBlock:^(NSNotification*x){padfocus(0);}];}
   for(GCController*c in GCController.controllers)padadd(c);
@@ -42,11 +42,14 @@ static short ax(float v){return (short)lroundf(MAX(-1,MIN(1,v))*32767);} static 
 // macOS does not count a pad as somebody being there: say so now and then, or the screen would go dark while driving
 static void padawake(void){static double last;double n=CACurrentMediaTime();if(n-last<20)return;last=n;dispatch_async(padq(),^{static IOPMAssertionID a;IOPMAssertionDeclareUserActivity(CFSTR("BeamNG controller"),kIOPMUserActiveLocal,&a);});}
 static U XInputGetState_(U k,uint8_t*o){padstart();if(k>3||!o)return 160;pthread_mutex_lock(&padm);GCController*c=pads[k];if(!c&&CACurrentMediaTime()>=pst[k].gone){pthread_mutex_unlock(&padm);return 1167;} // a lost pad first lets go of everything, or the engine would keep its last throttle or brake
-  XPAD s={0};@autoreleasepool{GCExtendedGamepad*g=c.extendedGamepad;if(g&&paden&&padact){
+  XPAD s={0};@autoreleasepool{GCExtendedGamepad*g=c.extendedGamepad;if(g){
 #define B(e,v) if((e).pressed)s.b|=v
     B(g.dpad.up,1);B(g.dpad.down,2);B(g.dpad.left,4);B(g.dpad.right,8);B(g.buttonMenu,0x10);B(g.buttonOptions,0x20);B(g.leftThumbstickButton,0x40);B(g.rightThumbstickButton,0x80);B(g.leftShoulder,0x100);B(g.rightShoulder,0x200);B(g.buttonA,0x1000);B(g.buttonB,0x2000);B(g.buttonX,0x4000);B(g.buttonY,0x8000);
 #undef B
     s.lt=tr(g.leftTrigger.value);s.rt=tr(g.rightTrigger.value);s.lx=ax(g.leftThumbstick.xAxis.value);s.ly=ax(g.leftThumbstick.yAxis.value);s.rx=ax(g.rightThumbstick.xAxis.value);s.ry=ax(g.rightThumbstick.yAxis.value);}}
+  // the first inputs go into the log, to see from a player's log whether a pad works; the game itself only gets them while it is in front
+  {static U seen[4];static int left=40;U m=s.b|(U)(s.lt>128)<<16|(U)(s.rt>128)<<17|(U)(abs(s.lx)>16000||abs(s.ly)>16000)<<18|(U)(abs(s.rx)>16000||abs(s.ry)>16000)<<19;if(m!=seen[k]){seen[k]=m;if(m&&left>0){left--;note("controller %d sends %05x, game in front %d, input on %d",k+1,m,padact,paden);}}}
+  if(!paden||!padact)memset(&s,0,sizeof s);
   PADST*q=pst+k;if(memcmp(&q->s,&s,sizeof s)){q->s=s;q->n++;padawake();}R32(o)=q->n;memcpy(o+4,&s,12);pthread_mutex_unlock(&padm);return 0;}
 static U XInputSetState_(U k,const uint16_t*v){padstart();if(k>3||!v)return 160;pthread_mutex_lock(&padm);int ok=pads[k]!=nil;if(ok)pst[k].want=v[0]|(U)v[1]<<16;pthread_mutex_unlock(&padm);if(!ok)return 1167;padrumble(k);return 0;}
 static U XInputGetCapabilities_(U k,U f,uint8_t*o){padstart();if(k>3||!o)return 160;pthread_mutex_lock(&padm);GCController*c=pads[k];pthread_mutex_unlock(&padm);if(!c)return 1167;
