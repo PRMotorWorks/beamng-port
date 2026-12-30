@@ -12,7 +12,7 @@ for s in 16 32 128 256 512; do sips -z $s $s "$T/i.png" --out "$T/i.iconset/icon
 iconutil -c icns "$T/i.iconset" -o "$T/b/Contents/Resources/icon.icns"
 else echo "no icon: the game's folder is not known yet"; fi
 R="$T/b/Contents/Resources/port"; L=tools/shader-sdk/macOS/lib; mkdir -p "$R/$L"
-cp loader run.sh macport.lua singleLevel.lua "$R/"; cp -L $L/libdxcompiler.dylib $L/libspirv-cross-c-shared.0.dylib "$R/$L/" # same layout as here, because the loader looks for them there
+cp loader run.sh macport.lua singleLevel.lua "$R/"; strip -S "$R/loader" 2>/dev/null; cp -L $L/libdxcompiler.dylib $L/libspirv-cross-c-shared.0.dylib "$R/$L/" # same layout as here, because the loader looks for them there
 cat > "$T/b/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
