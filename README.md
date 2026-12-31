@@ -11,6 +11,8 @@ You need two things on the Mac you want to play on. It must have an Apple chip (
 1. **BeamNG.app**: download `BeamNG.app.zip` from [Releases](https://github.com/PRMotorWorks/beamng-port/releases/latest)
 2. **Your own BeamNG game folder**: the Windows version, exactly **Alpha v0.41**, Future releases after that are not garunted to run. With a folder called `BinArm64` inside.
 
+   If you own BeamNG on Steam, [Steam for Mac can download the Windows game files](docs/get-beamng-with-mac-steam.md) even if your Library shows no Install button.
+
 Then:
 
 1. Put BeamNG.app in Applications and open it.
