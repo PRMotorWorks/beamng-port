@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds BeamNG.app in the folder given, default /Applications. The app holds the whole port (loader, scripts, shader converter) but no game files,
-# except the icon, which is made from the installed game: for your own Macs only. Run ./build.sh first. The app asks for the game's folder on its first start.
+# except the icon, which is made from the installed game: for your own Macs only. Run ./build.sh first. On first start the app checks Steam before asking for the game folder.
 set -e
 cd "$(dirname "$0")"; A="${1:-/Applications}/BeamNG.app"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 G="${BNG_GAME:-$(cat "$HOME/Library/Application Support/BeamNG Port/gamepath.txt" 2>/dev/null)}"; I="$G/icon-beamng.ico"

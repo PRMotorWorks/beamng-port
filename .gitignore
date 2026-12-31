@@ -16,3 +16,7 @@
 /tools/*
 !/tools/nearloop.s
 .DS_Store
+
+!/docs/
+/docs/*
+!/docs/get-beamng-with-mac-steam.md
